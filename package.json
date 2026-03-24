@@ -1,0 +1,57 @@
+{
+  "name": "archie-reconciler",
+  "version": "1.0.0",
+  "description": "Desktop UI for Archie invoice reconciliation",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm run react\" \"wait-on http://localhost:3000 && cross-env ELECTRON_START_URL=http://localhost:3000 electron .\"",
+    "react": "cd frontend && npm start",
+    "electron": "electron .",
+    "build": "cd frontend && npm run build && cd .. && electron-builder",
+    "build:win": "cd frontend && npm run build && cd .. && electron-builder --win",
+    "build:mac": "cd frontend && npm run build && cd .. && electron-builder --mac"
+  },
+  "build": {
+    "appId": "co.archieapp.reconciler",
+    "productName": "Archie Reconciler",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/build/**/*",
+      "backend/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.finance"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^10.1.0",
+    "electron": "^29.4.6",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  }
+}
