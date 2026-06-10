@@ -99,7 +99,10 @@ ipcMain.handle("python:run", async (event, { csvFile, dryRun, env }) => {
     const args = isBinary ? [] : [scriptPath];
     if (dryRun) args.push("--dry-run");
 
-    const childEnv = { ...process.env, ...(env || {}), CSV_FILE: csvFile };
+    const childEnv = { ...process.env, ...(env || {}), CSV_FILE: csvFile, PYTHONUNBUFFERED: "1" };
+
+    const jsonPath = path.join(path.dirname(csvFile), "invoice_match_results.json");
+    try { fs.unlinkSync(jsonPath); } catch (_) {}
 
     const stdoutChunks = [];
     const stderrChunks = [];
@@ -124,7 +127,6 @@ ipcMain.handle("python:run", async (event, { csvFile, dryRun, env }) => {
     child.on("close", (code) => {
       const stdout = stdoutChunks.join("");
       const stderr = stderrChunks.join("");
-      const jsonPath = path.join(path.dirname(csvFile), "invoice_match_results.json");
 
       let results = null;
       if (fs.existsSync(jsonPath)) {
